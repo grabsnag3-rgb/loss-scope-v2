@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import Header from "../components/Header";
 import DomainArt from "../components/DomainArt";
 import { supabase } from "../lib/supabase";
@@ -75,6 +76,14 @@ export default function DomainPage() {
 
   return (
     <main className="page-shell">
+      <Helmet>
+        <title>{`${domainTitle} | LossScope`}</title>
+        <meta
+          name="description"
+          content={`Browse live ${domainTitle.toLowerCase()} question sets and decision pages on LossScope.`}
+        />
+      </Helmet>
+
       <div className="page-width">
         <Header />
 

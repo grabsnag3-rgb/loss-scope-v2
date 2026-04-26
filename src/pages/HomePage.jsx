@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { supabase } from "../lib/supabase";
 import { makeClusterHref, parseBranchLabel } from "../lib/routeHelpers";
 import HomeSearch from "../components/HomeSearch";
@@ -67,6 +68,14 @@ export default function HomePage() {
 
   return (
     <main className="page-shell homepage-shell">
+      <Helmet>
+        <title>LossScope</title>
+        <meta
+          name="description"
+          content="Guided answers for high-friction insurance questions."
+        />
+      </Helmet>
+
       <div className="page-width">
         <div className="home-stack">
           <section className="home-hero">
@@ -91,11 +100,13 @@ export default function HomePage() {
             />
           </section>
 
-<HomeSearch />
+          <HomeSearch />
 
           <section className="home-live-domain">
             <div className="section-rule">
-              <span className="section-rule-label">Guided answers for difficult insurance decisions.</span>
+              <span className="section-rule-label">
+                Guided answers for difficult insurance decisions.
+              </span>
               <span className="section-rule-line" />
             </div>
 
@@ -113,42 +124,42 @@ export default function HomePage() {
           </section>
 
           <section className="home-featured">
-  <div className="section-rule">
-    <span className="section-rule-label">
-      Guided answers for high-friction insurance questions.
-    </span>
-    <span className="section-rule-line" />
-  </div>
+            <div className="section-rule">
+              <span className="section-rule-label">
+                Guided answers for high-friction insurance questions.
+              </span>
+              <span className="section-rule-line" />
+            </div>
 
-  {loading ? <p className="section-copy">Loading question sets…</p> : null}
-  {error ? <p className="section-copy">{error}</p> : null}
+            {loading ? <p className="section-copy">Loading question sets…</p> : null}
+            {error ? <p className="section-copy">{error}</p> : null}
 
-  {!loading && !error ? (
-    <div className="home-featured-list">
-      {homeownersFamilies.map((item) => (
-        <Link
-          key={`${item.domainLabel}-${item.familyLabel}`}
-          to={makeClusterHref(item.branchLabel)}
-          className="home-featured-row"
-        >
-          <span className="home-featured-text">{item.familyLabel}</span>
-          <span className="home-featured-arrow">→</span>
-        </Link>
-      ))}
+            {!loading && !error ? (
+              <div className="home-featured-list">
+                {homeownersFamilies.map((item) => (
+                  <Link
+                    key={`${item.domainLabel}-${item.familyLabel}`}
+                    to={makeClusterHref(item.branchLabel)}
+                    className="home-featured-row"
+                  >
+                    <span className="home-featured-text">{item.familyLabel}</span>
+                    <span className="home-featured-arrow">→</span>
+                  </Link>
+                ))}
 
-      <div className="home-social">
-        <a
-          href="https://x.com/LossScope"
-          target="_blank"
-          rel="noreferrer"
-          className="site-social-link"
-        >
-          Follow on X
-        </a>
-      </div>
-    </div>
-  ) : null}
-</section>
+                <div className="home-social">
+                  <a
+                    href="https://x.com/LossScope"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="site-social-link"
+                  >
+                    Follow on X
+                  </a>
+                </div>
+              </div>
+            ) : null}
+          </section>
         </div>
       </div>
     </main>

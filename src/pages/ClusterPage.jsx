@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import Header from "../components/Header";
 import DomainArt from "../components/DomainArt";
 import { supabase } from "../lib/supabase";
@@ -64,6 +65,14 @@ export default function ClusterPage() {
 
   return (
     <main className="page-shell">
+      <Helmet>
+        <title>{`${familyTitle} | ${domainTitle} | LossScope`}</title>
+        <meta
+          name="description"
+          content={`Browse ${familyTitle.toLowerCase()} questions in the ${domainTitle} domain on LossScope.`}
+        />
+      </Helmet>
+
       <div className="page-width">
         <Header />
 

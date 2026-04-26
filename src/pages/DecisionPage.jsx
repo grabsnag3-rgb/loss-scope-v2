@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import Header from "../components/Header";
 import RelatedQuestions from "../components/RelatedQuestions";
 import { supabase } from "../lib/supabase";
@@ -13,6 +14,15 @@ import DecisionNextStep from "../decision/DecisionNextStep";
 import DecisionException from "../decision/DecisionException";
 import DecisionPageBreak from "../decision/DecisionPageBreak";
 import DecisionDisclaimer from "../components/DecisionDisclaimer";
+
+function buildDecisionDescription(page) {
+  const text =
+    page?.bottomLine ||
+    page?.hero?.question ||
+    "Guided answers for high-friction insurance questions.";
+
+  return text.length > 160 ? `${text.slice(0, 157)}...` : text;
+}
 
 export default function DecisionPage() {
   const { slug } = useParams();
@@ -129,6 +139,14 @@ export default function DecisionPage() {
   if (loading) {
     return (
       <main className="page-shell">
+        <Helmet>
+          <title>Loading… | LossScope</title>
+          <meta
+            name="description"
+            content="Guided answers for high-friction insurance questions."
+          />
+        </Helmet>
+
         <div className="page-width">
           <Header />
           <p className="section-copy">Loading page…</p>
@@ -140,6 +158,14 @@ export default function DecisionPage() {
   if (error || !page) {
     return (
       <main className="page-shell">
+        <Helmet>
+          <title>Page not found | LossScope</title>
+          <meta
+            name="description"
+            content="Guided answers for high-friction insurance questions."
+          />
+        </Helmet>
+
         <div className="page-width">
           <Header />
           <p className="section-copy">Could not load page.</p>
@@ -151,6 +177,11 @@ export default function DecisionPage() {
 
   return (
     <main className="page-shell">
+      <Helmet>
+        <title>{`${page.title} | LossScope`}</title>
+        <meta name="description" content={buildDecisionDescription(page)} />
+      </Helmet>
+
       <div className="page-width">
         <Header />
         <DecisionBreadcrumbs crumbs={page.matrix.crumbs} />
