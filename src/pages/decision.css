@@ -306,11 +306,14 @@
 
 .cluster-hero__title {
   margin: 0;
+  max-width: 100%;
   font-family: var(--font-slab);
   font-size: clamp(2.6rem, 11vw, 4.2rem);
   line-height: 0.93;
   letter-spacing: -0.05em;
   color: var(--text-primary);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .cluster-hero__body {
@@ -365,18 +368,27 @@
     margin-bottom: 22px;
   }
 
+  .cluster-hero__title {
+    max-width: 100%;
+    font-size: clamp(2.75rem, 11.5vw, 3.75rem);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
   .cluster-hero__body {
-    font-size: 16px;
+    font-size: 16.5px;
+    line-height: 1.55;
     max-width: 25ch;
   }
 
   .cluster-row {
     gap: 12px;
-    padding: 16px 0;
+    padding: 18px 0;
   }
 
   .cluster-row__title {
-    font-size: 17px;
+    font-size: 17.5px;
+    line-height: 1.42;
   }
 }
 
