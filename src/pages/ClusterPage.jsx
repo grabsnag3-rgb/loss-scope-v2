@@ -6,7 +6,6 @@ import DomainArt from "../components/DomainArt";
 import { supabase } from "../lib/supabase";
 import { getDomainConfig } from "../lib/domainConfig";
 import {
-  makeDecisionHref,
   parseBranchLabel,
   slugifyLabel,
   titleFromSlug,
@@ -40,6 +39,7 @@ export default function ClusterPage() {
 
         const filtered = (data ?? []).filter((row) => {
           const { domainLabel, familyLabel } = parseBranchLabel(row.branch_label);
+
           return (
             slugifyLabel(domainLabel) === domainSlug &&
             slugifyLabel(familyLabel) === familySlug
@@ -116,7 +116,7 @@ export default function ClusterPage() {
               {rows.map((row) => (
                 <Link
                   key={row.seed_id}
-                  to={makeDecisionHref(row.branch_label, row.slug)}
+                  to={`/p/${row.slug}`}
                   className="cluster-row"
                 >
                   <div className="cluster-row__main">

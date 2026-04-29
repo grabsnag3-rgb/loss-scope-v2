@@ -95,3 +95,7 @@
   white-space: nowrap;
   border: 0;
 }
+
+.home-search__panel:empty {
+  display: none;
+}

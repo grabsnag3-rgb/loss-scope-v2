@@ -98,52 +98,55 @@ export default function HomeSearch() {
     return () => clearTimeout(timeout);
   }, [query]);
 
-  return (
-    <div className="home-search" ref={rootRef}>
-      <label htmlFor="home-search-input" className="sr-only">
-        Search questions
-      </label>
+const showPanel =
+  open && (loading || results.length > 0 || query.trim().length >= 2);
 
-      <input
-        id="home-search-input"
-        type="search"
-        className="home-search__input"
-        placeholder="Search questions"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        onFocus={() => {
-          if (results.length > 0 || query.trim().length >= 2) {
-            setOpen(true);
-          }
-        }}
-      />
+return (
+  <div className="home-search" ref={rootRef}>
+    <label htmlFor="home-search-input" className="sr-only">
+      Search questions
+    </label>
 
-      {open ? (
-        <div className="home-search__panel">
-          {loading ? (
-            <div className="home-search__empty">Searching…</div>
-          ) : results.length > 0 ? (
-            <ul className="home-search__list">
-              {results.map((result) => (
-                <li key={result.id} className="home-search__item">
-                  <Link
-                    to={makeDecisionHref(result.branch_label, result.slug)}
-                    className="home-search__link"
-                    onClick={() => setOpen(false)}
-                  >
-                    <span className="home-search__title">{result.title}</span>
-                    <span className="home-search__meta">
-                      {result.branch_label.replaceAll("→", "·")}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="home-search__empty">No matching questions yet.</div>
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
+    <input
+      id="home-search-input"
+      type="search"
+      className="home-search__input"
+      placeholder="Search questions"
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+      onFocus={() => {
+        if (results.length > 0) {
+          setOpen(true);
+        }
+      }}
+    />
+
+    {showPanel ? (
+      <div className="home-search__panel">
+        {loading ? (
+          <div className="home-search__empty">Searching…</div>
+        ) : results.length > 0 ? (
+          <ul className="home-search__list">
+            {results.map((result) => (
+              <li key={result.id} className="home-search__item">
+                <Link
+                  to={makeDecisionHref(result.branch_label, result.slug)}
+                  className="home-search__link"
+                  onClick={() => setOpen(false)}
+                >
+                  <span className="home-search__title">{result.title}</span>
+                  <span className="home-search__meta">
+                    {result.branch_label.replaceAll("→", "·")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : query.trim().length >= 2 ? (
+          <div className="home-search__empty">No matching questions yet.</div>
+        ) : null}
+      </div>
+    ) : null}
+  </div>
+);
 }

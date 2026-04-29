@@ -2,8 +2,58 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "../lib/supabase";
-import { makeClusterHref, parseBranchLabel } from "../lib/routeHelpers";
 import HomeSearch from "../components/HomeSearch";
+
+const VERTICALS = [
+  {
+    key: "homeowners",
+    label: "Homeowners",
+    description:
+      "Claim filing, repair scope, payout, documentation, coverage uncertainty, and settlement decisions.",
+  },
+  {
+    key: "auto",
+    label: "Auto",
+    description:
+      "Filing decisions, deductibles, total loss, repair estimates, liability limits, shops, and coverage tradeoffs.",
+  },
+  {
+    key: "life",
+    label: "Life",
+    description:
+      "Beneficiary claims, policy timing, payout uncertainty, coverage questions, and claim-document decisions.",
+  },
+  {
+    key: "disability",
+    label: "Disability",
+    description:
+      "Short-term and long-term disability decisions, claim timing, benefit gaps, denials, and coverage uncertainty.",
+  },
+  {
+    key: "pet",
+    label: "Pet",
+    description:
+      "Pet insurance buying timing, preexisting-condition risk, claims, plan choices, and coverage tradeoffs.",
+  },
+  {
+    key: "renters",
+    label: "Renters",
+    description:
+      "Personal property claims, landlord overlap, liability, deductibles, replacement cost, and roommate situations.",
+  },
+  {
+    key: "landlord",
+    label: "Landlord",
+    description:
+      "Rental-property claims, tenant damage, fire and smoke losses, habitability, coverage, and repair decisions.",
+  },
+  {
+    key: "umbrella",
+    label: "Umbrella",
+    description:
+      "Liability limits, excess coverage, settlement exposure, umbrella claim timing, and protection decisions.",
+  },
+];
 
 export default function HomePage() {
   const [rows, setRows] = useState([]);
@@ -13,17 +63,38 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
 
+    async function fetchAllPublishedRows() {
+      const pageSize = 1000;
+      let from = 0;
+      let allRows = [];
+
+      while (true) {
+        const { data, error } = await supabase
+          .from("branch_seed_overview")
+          .select("branch_key, page_id, page_status")
+          .eq("page_status", "published")
+          .range(from, from + pageSize - 1);
+
+        if (error) throw error;
+
+        const batch = data ?? [];
+        allRows = [...allRows, ...batch];
+
+        if (batch.length < pageSize) break;
+
+        from += pageSize;
+      }
+
+      return allRows;
+    }
+
     async function loadHome() {
       try {
         setLoading(true);
         setError("");
 
-        const { data, error } = await supabase
-          .from("branch_seed_overview")
-          .select("branch_label, page_status, published_at")
-          .eq("page_status", "published");
+        const data = await fetchAllPublishedRows();
 
-        if (error) throw error;
         if (!active) return;
 
         setRows(data ?? []);
@@ -42,29 +113,52 @@ export default function HomePage() {
     };
   }, []);
 
-  const families = useMemo(() => {
-    const map = new Map();
+  const verticalStats = useMemo(() => {
+    const stats = new Map();
+
+    for (const vertical of VERTICALS) {
+      stats.set(vertical.key, {
+        pageCount: 0,
+        branchKeys: new Set(),
+      });
+    }
 
     for (const row of rows) {
-      const { domainLabel, familyLabel } = parseBranchLabel(row.branch_label);
+      const branchKey = row.branch_key || "";
+      const verticalKey = branchKey.split("_")[0];
 
-      if (!domainLabel || !familyLabel) continue;
-
-      const key = `${domainLabel}__${familyLabel}`;
-
-      if (!map.has(key)) {
-        map.set(key, {
-          domainLabel,
-          familyLabel,
-          branchLabel: `${domainLabel} → ${familyLabel}`,
+      if (!stats.has(verticalKey)) {
+        stats.set(verticalKey, {
+          pageCount: 0,
+          branchKeys: new Set(),
         });
+      }
+
+      const item = stats.get(verticalKey);
+
+      if (row.page_id) {
+        item.pageCount += 1;
+      }
+
+      if (branchKey) {
+        item.branchKeys.add(branchKey);
       }
     }
 
-    return Array.from(map.values());
+    return stats;
   }, [rows]);
 
-  const homeownersFamilies = families.filter((item) => item.domainLabel === "Homeowners");
+  const verticalCards = useMemo(() => {
+    return VERTICALS.map((vertical) => {
+      const stats = verticalStats.get(vertical.key);
+
+      return {
+        ...vertical,
+        pageCount: stats?.pageCount ?? 0,
+        branchCount: stats?.branchKeys?.size ?? 0,
+      };
+    });
+  }, [verticalStats]);
 
   return (
     <main className="page-shell homepage-shell">
@@ -72,7 +166,7 @@ export default function HomePage() {
         <title>LossScope</title>
         <meta
           name="description"
-          content="Guided answers for high-friction insurance questions."
+          content="Guided answers for difficult insurance, claim, coverage, payout, and protection decisions."
         />
       </Helmet>
 
@@ -110,40 +204,45 @@ export default function HomePage() {
               <span className="section-rule-line" />
             </div>
 
-            <Link to="/homeowners/filing-decision" className="home-domain-link">
+            <div className="home-domain-link home-domain-link--static">
               <div className="home-domain-main">
-                <h2 className="home-domain-title">Homeowners</h2>
+                <h2 className="home-domain-title">Insurance decision library</h2>
                 <p className="home-domain-body">
-                  Browse live question sets and decision pages in the current homeowners
-                  guidance system.
+                  Browse structured decision pages across claims, coverage,
+                  payouts, repairs, policy choices, and protection questions.
                 </p>
               </div>
-
-              <div className="home-domain-arrow">→</div>
-            </Link>
+            </div>
           </section>
 
           <section className="home-featured">
             <div className="section-rule">
-              <span className="section-rule-label">
-                Guided answers for high-friction insurance questions.
-              </span>
+              <span className="section-rule-label">Live verticals</span>
               <span className="section-rule-line" />
             </div>
 
-            {loading ? <p className="section-copy">Loading question sets…</p> : null}
+            {loading ? <p className="section-copy">Loading verticals…</p> : null}
             {error ? <p className="section-copy">{error}</p> : null}
 
             {!loading && !error ? (
-              <div className="home-featured-list">
-                {homeownersFamilies.map((item) => (
+              <div className="home-vertical-grid">
+                {verticalCards.map((vertical) => (
                   <Link
-                    key={`${item.domainLabel}-${item.familyLabel}`}
-                    to={makeClusterHref(item.branchLabel)}
-                    className="home-featured-row"
+                    key={vertical.key}
+                    to={`/${vertical.key}`}
+                    className="home-vertical-card"
                   >
-                    <span className="home-featured-text">{item.familyLabel}</span>
-                    <span className="home-featured-arrow">→</span>
+                    <div className="home-vertical-card__top">
+                      <h3>{vertical.label}</h3>
+                      <span>→</span>
+                    </div>
+
+                    <p>{vertical.description}</p>
+
+                    <div className="home-vertical-card__meta">
+                      <span>{vertical.pageCount.toLocaleString()} pages</span>
+                      <span>{vertical.branchCount.toLocaleString()} question sets</span>
+                    </div>
                   </Link>
                 ))}
 

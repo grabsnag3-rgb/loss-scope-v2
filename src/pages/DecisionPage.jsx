@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "../components/Header";
 import RelatedQuestions from "../components/RelatedQuestions";
+import DecisionDisclaimer from "../components/DecisionDisclaimer";
+import DecisionCTA from "../components/DecisionCTA";
 import { supabase } from "../lib/supabase";
 import { mapDecisionPayload } from "../decision/decisionMapper";
 import DecisionBreadcrumbs from "../decision/DecisionBreadcrumbs";
@@ -13,7 +15,6 @@ import DecisionChanges from "../decision/DecisionChanges";
 import DecisionNextStep from "../decision/DecisionNextStep";
 import DecisionException from "../decision/DecisionException";
 import DecisionPageBreak from "../decision/DecisionPageBreak";
-import DecisionDisclaimer from "../components/DecisionDisclaimer";
 
 function buildDecisionDescription(page) {
   const text =
@@ -109,6 +110,8 @@ export default function DecisionPage() {
           related_questions: relatedQuestions.length
             ? relatedQuestions
             : parsedPayload.related_questions ?? [],
+          id: publishedRow.id,
+          page_id: publishedRow.id,
           seed_id: publishedRow.seed_id,
           slug: publishedRow.slug,
           title: publishedRow.title ?? parsedPayload.title ?? "",
@@ -186,19 +189,26 @@ export default function DecisionPage() {
         <Header />
         <DecisionBreadcrumbs crumbs={page.matrix.crumbs} />
 
-        <div className="decision-top-sequence">
-          <DecisionHero hero={page.hero} />
-          <DecisionBottomLine bottomLine={page.bottomLine} />
-        </div>
+<div className="decision-top-sequence">
+  <DecisionHero hero={page.hero} />
+  <DecisionBottomLine bottomLine={page.bottomLine} />
+</div>
 
-        <DecisionPageBreak />
+<DecisionPageBreak />
 
-        <div className="decision-article stack-md">
-          <DecisionFactors factors={page.keyFactors} />
-          <DecisionChanges items={page.whatChangesTheAnswer} />
-          <DecisionNextStep nextStep={page.nextStep} />
-          <DecisionException exception={page.exception} />
-        </div>
+<DecisionCTA
+  variant="decision-inline"
+  vertical={page.branch_key?.split("_")?.[0]}
+  pageId={page.page_id ?? page.id}
+  sourceSlug={page.slug}
+/>
+
+<div className="decision-article stack-md">
+  <DecisionFactors factors={page.keyFactors} />
+  <DecisionChanges items={page.whatChangesTheAnswer} />
+  <DecisionNextStep nextStep={page.nextStep} />
+  <DecisionException exception={page.exception} />
+</div>
 
         <RelatedQuestions items={page.relatedQuestions} />
         <DecisionDisclaimer />

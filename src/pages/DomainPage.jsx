@@ -5,7 +5,20 @@ import Header from "../components/Header";
 import DomainArt from "../components/DomainArt";
 import { supabase } from "../lib/supabase";
 import { getDomainConfig } from "../lib/domainConfig";
-import { makeClusterHref, parseBranchLabel, slugifyLabel, titleFromSlug } from "../lib/routeHelpers";
+import {
+  makeClusterHref,
+  parseBranchLabel,
+  titleFromSlug,
+} from "../lib/routeHelpers";
+
+function cleanFamilyLabel(label) {
+  return String(label || "")
+    .replace(/\bOr\b/g, "or")
+    .replace(/\bAnd\b/g, "and")
+    .replace(/\bVs\b/g, "vs")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export default function DomainPage() {
   const { domainSlug } = useParams();
@@ -26,8 +39,9 @@ export default function DomainPage() {
 
         const { data, error } = await supabase
           .from("branch_seed_overview")
-          .select("branch_label, page_status")
-          .eq("page_status", "published");
+          .select("branch_key, branch_label, page_id, page_status")
+          .eq("page_status", "published")
+          .ilike("branch_key", `${domainSlug}_%`);
 
         if (error) throw error;
 
@@ -54,25 +68,33 @@ export default function DomainPage() {
     for (const row of rows) {
       const { domainLabel, familyLabel } = parseBranchLabel(row.branch_label);
 
-      if (!domainLabel || !familyLabel) continue;
-      if (slugifyLabel(domainLabel) !== domainSlug) continue;
+      if (!domainLabel || !familyLabel || !row.branch_key) continue;
 
-      const key = `${domainLabel}__${familyLabel}`;
+      if (!map.has(row.branch_key)) {
+        const displayFamilyLabel = cleanFamilyLabel(familyLabel);
 
-      if (!map.has(key)) {
-        map.set(key, {
+        map.set(row.branch_key, {
+          branchKey: row.branch_key,
           domainLabel,
-          familyLabel,
+          familyLabel: displayFamilyLabel,
           href: makeClusterHref(`${domainLabel} → ${familyLabel}`),
+          pageCount: 0,
           description:
-            domainConfig.families[familyLabel] ??
-            "Live decision pages grouped into a browsable question set.",
+            domainConfig.families?.[familyLabel] ??
+            domainConfig.families?.[displayFamilyLabel] ??
+            "Browse decision pages in this question set and choose the situation closest to yours.",
         });
+      }
+
+      if (row.page_id) {
+        map.get(row.branch_key).pageCount += 1;
       }
     }
 
-    return Array.from(map.values());
-  }, [rows, domainSlug, domainConfig]);
+    return Array.from(map.values()).sort((a, b) =>
+      a.familyLabel.localeCompare(b.familyLabel)
+    );
+  }, [rows, domainConfig]);
 
   return (
     <main className="page-shell">
@@ -93,7 +115,9 @@ export default function DomainPage() {
           <p className="domain-hero__eyebrow">Live domain</p>
           <h1 className="domain-hero__title">{domainTitle}</h1>
           <p className="domain-hero__body">
-            Browse the live question sets currently published in this domain.
+            Browse decision sets for {domainTitle.toLowerCase()} claims,
+            coverage questions, payouts, policy choices, and practical next
+            steps.
           </p>
         </section>
 
@@ -110,13 +134,17 @@ export default function DomainPage() {
             <div className="domain-list">
               {families.map((item) => (
                 <Link
-                  key={`${item.domainLabel}-${item.familyLabel}`}
+                  key={item.branchKey}
                   to={item.href}
                   className="domain-row"
                 >
                   <div className="domain-row__main">
                     <h2 className="domain-row__title">{item.familyLabel}</h2>
                     <p className="domain-row__body">{item.description}</p>
+
+                    <p className="domain-row__meta">
+                      {item.pageCount.toLocaleString()} live pages
+                    </p>
                   </div>
 
                   <div className="domain-row__arrow">→</div>

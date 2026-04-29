@@ -3,8 +3,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const SITE_URL = "https://lossscope.com";
-const SUPABASE_URL = "https://nwxcancqulxjwdiofyxy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_qeHpjmBA_STovuCQL-fjDQ_U5eOEoy-";
+const SUPABASE_URL = process.env.SUPABASE_URL || "https://nwxcancqulxjwdiofyxy.supabase.co";
+const SUPABASE_ANON_KEY =
+  process.env.SUPABASE_ANON_KEY || "sb_publishable_qeHpjmBA_STovuCQL-fjDQ_U5eOEoy-";
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error("Missing Supabase env vars.");
@@ -54,6 +55,34 @@ function buildUrlTag(loc, lastmod) {
     .join("\n");
 }
 
+async function fetchAll(table, select, applyFilters) {
+  const pageSize = 1000;
+  let from = 0;
+  let allRows = [];
+
+  while (true) {
+    let query = supabase
+      .from(table)
+      .select(select)
+      .range(from, from + pageSize - 1);
+
+    query = applyFilters(query);
+
+    const { data, error } = await query;
+
+    if (error) throw error;
+
+    const batch = data ?? [];
+    allRows = [...allRows, ...batch];
+
+    if (batch.length < pageSize) break;
+
+    from += pageSize;
+  }
+
+  return allRows;
+}
+
 async function main() {
   const urls = new Map();
 
@@ -62,12 +91,16 @@ async function main() {
     lastmod: null,
   });
 
-  const { data: pages, error: pagesError } = await supabase
-    .from("pages")
-    .select("slug, page_status, updated_at, published_at")
-    .eq("page_status", "published");
+  urls.set(`${SITE_URL}/share-your-situation`, {
+    loc: `${SITE_URL}/share-your-situation`,
+    lastmod: null,
+  });
 
-  if (pagesError) throw pagesError;
+  const pages = await fetchAll(
+    "pages",
+    "slug, page_status, updated_at, published_at",
+    (query) => query.eq("page_status", "published")
+  );
 
   for (const page of pages ?? []) {
     if (!page.slug) continue;
@@ -78,12 +111,11 @@ async function main() {
     urls.set(loc, { loc, lastmod });
   }
 
-  const { data: branches, error: branchesError } = await supabase
-    .from("branch_seed_overview")
-    .select("branch_label, page_status")
-    .eq("page_status", "published");
-
-  if (branchesError) throw branchesError;
+  const branches = await fetchAll(
+    "branch_seed_overview",
+    "branch_label, page_status",
+    (query) => query.eq("page_status", "published")
+  );
 
   for (const row of branches ?? []) {
     const { domainLabel, familyLabel } = parseBranchLabel(row.branch_label);
@@ -92,17 +124,21 @@ async function main() {
 
     const domainSlug = slugifyLabel(domainLabel);
     const domainLoc = `${SITE_URL}/${domainSlug}`;
-    if (!urls.has(domainLoc)) {
-      urls.set(domainLoc, { loc: domainLoc, lastmod: null });
-    }
+
+    urls.set(domainLoc, {
+      loc: domainLoc,
+      lastmod: null,
+    });
 
     if (!familyLabel) continue;
 
     const familySlug = slugifyLabel(familyLabel);
     const familyLoc = `${SITE_URL}/${domainSlug}/${familySlug}`;
-    if (!urls.has(familyLoc)) {
-      urls.set(familyLoc, { loc: familyLoc, lastmod: null });
-    }
+
+    urls.set(familyLoc, {
+      loc: familyLoc,
+      lastmod: null,
+    });
   }
 
   const xml = [

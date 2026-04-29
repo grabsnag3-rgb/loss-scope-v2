@@ -1,0 +1,126 @@
+/* src/pages/share-situation.css */
+
+.share-situation-hero {
+  margin: 56px 0 34px;
+}
+
+.share-situation-hero .section-label {
+  margin-bottom: 18px;
+}
+
+.share-situation-hero h1 {
+  margin: 0 0 22px;
+  color: rgba(250, 246, 238, 0.96);
+  font-size: clamp(3.2rem, 13vw, 6.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.065em;
+}
+
+.share-situation-hero p {
+  margin: 0;
+  max-width: 40rem;
+  color: rgba(226, 216, 201, 0.72);
+  font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+  line-height: 1.48;
+}
+
+.share-situation-form {
+  display: grid;
+  gap: 22px;
+  margin: 34px 0 44px;
+}
+
+.share-situation-form label {
+  display: grid;
+  gap: 10px;
+}
+
+.share-situation-form label span {
+  color: rgba(226, 216, 201, 0.7);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.share-situation-form input,
+.share-situation-form select,
+.share-situation-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(250, 246, 238, 0.94);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 16px;
+  outline: none;
+}
+
+.share-situation-form select {
+  min-height: 54px;
+}
+
+.share-situation-form textarea {
+  resize: vertical;
+  min-height: 132px;
+}
+
+.share-situation-form input::placeholder,
+.share-situation-form textarea::placeholder {
+  color: rgba(226, 216, 201, 0.38);
+}
+
+.share-situation-form input:focus,
+.share-situation-form select:focus,
+.share-situation-form textarea:focus {
+  border-color: rgba(250, 246, 238, 0.3);
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.share-situation-form button {
+  justify-self: start;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 20px;
+  background: rgba(250, 246, 238, 0.94);
+  color: #171510;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.share-situation-disclaimer {
+  margin: 32px 0 72px;
+  color: rgba(226, 216, 201, 0.58);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.share-situation-success {
+  margin: 46px 0 44px;
+  padding: 28px 24px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.share-situation-success h2 {
+  margin: 14px 0;
+  color: rgba(250, 246, 238, 0.96);
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.share-situation-success p {
+  margin: 0;
+  color: rgba(226, 216, 201, 0.72);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
