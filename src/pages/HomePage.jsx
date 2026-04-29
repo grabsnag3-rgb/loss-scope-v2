@@ -174,9 +174,6 @@ export default function HomePage() {
         <div className="home-stack">
           <section className="home-hero">
             <div className="home-hero-art home-axis-x" />
-            <div className="home-hero-art home-axis-core" />
-            <div className="home-hero-art home-lower-tail" />
-            <div className="home-hero-art home-lower-glow" />
 
             <div className="home-brand-slab">
               <div className="home-brand-slab-inner">

@@ -323,7 +323,7 @@
   margin: 0;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: clamp(1.8rem, 7vw, 2.8rem);
+  font-size: clamp(2.1rem, 8.5vw, 3.1rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.05em;
@@ -389,5 +389,80 @@
 
   .home-vertical-card p {
     font-size: 0.98rem;
+  }
+}
+
+/* =========================
+   HOMEPAGE TEXT-FIRST SIZE BUMP
+   ========================= */
+
+.home-domain-title {
+  font-size: clamp(2.55rem, 9.5vw, 4rem);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+
+.home-domain-body {
+  max-width: 34ch;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(226, 216, 201, 0.76);
+}
+
+.home-vertical-card {
+  padding: 28px 0;
+}
+
+.home-vertical-card h3 {
+  font-size: clamp(2.25rem, 9vw, 3.35rem);
+  line-height: 0.98;
+  font-weight: 760;
+  letter-spacing: -0.055em;
+}
+
+.home-vertical-card p {
+  max-width: 42rem;
+  font-size: 17.5px;
+  line-height: 1.52;
+  color: rgba(226, 216, 201, 0.72);
+}
+
+.home-vertical-card__meta {
+  margin-top: 18px;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: rgba(226, 216, 201, 0.48);
+}
+
+.home-vertical-card__top span {
+  font-size: 2.45rem;
+}
+
+@media (max-width: 600px) {
+  .home-domain-title {
+    font-size: clamp(2.85rem, 12vw, 4rem);
+  }
+
+  .home-domain-body {
+    font-size: 17.5px;
+    line-height: 1.52;
+  }
+
+  .home-vertical-card {
+    padding: 28px 0;
+  }
+
+  .home-vertical-card h3 {
+    font-size: clamp(2.35rem, 10vw, 3.25rem);
+    line-height: 0.98;
+  }
+
+  .home-vertical-card p {
+    font-size: 17px;
+    line-height: 1.54;
+  }
+
+  .home-vertical-card__meta {
+    font-size: 0.76rem;
   }
 }

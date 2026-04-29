@@ -1,5 +1,5 @@
 .decision-cta--decision-inline {
-  margin: 10px 0 42px;
+  margin: 18px 0 46px;
   padding: 0 4px;
   border: 0;
   border-radius: 0;
@@ -7,34 +7,64 @@
 }
 
 .decision-cta--decision-inline .decision-cta__label {
-  margin-bottom: 10px;
-  color: rgba(226, 216, 201, 0.52);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  margin-bottom: 12px;
+  color: rgba(226, 216, 201, 0.58);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 .decision-cta--decision-inline .decision-cta__title {
-  display: none;
+  display: block;
+  margin: 0;
+  max-width: 32rem;
+  color: rgba(250, 246, 238, 0.94);
+  font-size: clamp(1.45rem, 6vw, 2rem);
+  line-height: 1.08;
+  font-weight: 760;
+  letter-spacing: -0.04em;
 }
 
 .decision-cta--decision-inline .decision-cta__body {
-  margin: 0 0 14px;
-  max-width: 34rem;
-  color: rgba(226, 216, 201, 0.68);
-  font-size: 1rem;
-  line-height: 1.42;
+  margin: 12px 0 18px;
+  max-width: 38rem;
+  color: rgba(226, 216, 201, 0.74);
+  font-size: 17px;
+  line-height: 1.56;
 }
 
 .decision-cta--decision-inline .decision-cta__button {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 16px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: 999px;
-  background: rgba(250, 246, 238, 0.92);
+  background: rgba(250, 246, 238, 0.94);
   color: #171510;
-  font-weight: 750;
+  font-size: 1rem;
+  font-weight: 800;
   text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .decision-cta--decision-inline {
+    margin: 16px 0 42px;
+  }
+
+  .decision-cta--decision-inline .decision-cta__title {
+    font-size: clamp(1.38rem, 6.2vw, 1.85rem);
+    line-height: 1.1;
+  }
+
+  .decision-cta--decision-inline .decision-cta__body {
+    font-size: 16.5px;
+    line-height: 1.56;
+  }
+
+  .decision-cta--decision-inline .decision-cta__button {
+    min-height: 44px;
+    padding: 0 18px;
+  }
 }
